@@ -430,7 +430,8 @@ function adminShow(d) {
     '<button class="btn primary" onclick="act(\'drawOrder\',{},this' + (ord.length ? ',\'발표 순서를 새로 뽑을까요? 지금 순서는 사라져요.\'' : '') + ')">🎲 랜덤으로 뽑기</button>' +
     (ord.length ? '<button class="btn ' + (sc === "order" ? "dark" : "") + '" onclick="act(\'setScreen\',{screen:\'order\'},this)">📽 발표 화면에 띄우기' + (sc === "order" ? " ✓" : "") + '</button>' : '') + '</div></div>' +
     '<p class="muted">패들렛 「발표최종결과물」에 올라온 ' + d.projects.filter(function (p) { return p.cat === "personal"; }).length + '개 작품으로 순서를 뽑아요. 뽑으면 발표 화면에 바로 하나씩 나타나요.</p>' +
-    (ord.length ? '<ol style="margin:8px 0 0;padding-left:28px;line-height:1.9;font-size:16px">' + ord.map(function (p) { return "<li><b>" + esc(p.author || p.title) + "</b> " + (p.owner ? '<span class="muted">' + esc(p.owner) + "</span>" : "") + "</li>"; }).join("") + "</ol>" : "") + "</div>";
+    (function () { var inOrd = {}; ord.forEach(function (p) { inOrd[p.id] = 1; }); var miss = d.projects.filter(function (p) { return p.cat === "personal" && !inOrd[p.id]; }); return ord.length && miss.length ? '<div class="banner ready" style="margin-top:10px">순서를 뽑은 뒤에 올라온 작품 ' + miss.length + '개: ' + miss.map(function (p) { return esc(p.author || p.title); }).join(", ") + ' <button class="btn sm green" style="margin-left:8px" onclick="act(\'appendOrder\',{},this)">➕ 맨 뒤에 붙이기</button></div>' : ""; })() +
+    (ord.length ? '<ol style="margin:8px 0 0;padding-left:28px;line-height:1.9;font-size:16px">' + ord.map(function (p) { return "<li><b>" + esc(p.author || p.title) + "</b> " + (p.owner ? '<span class="muted">' + esc(p.owner) + "</span>" : "") + (p.link ? ' <a href="' + esc(p.link) + '" target="_blank" rel="noopener" style="font-size:14px">작품 열기 ↗</a>' : "") + "</li>"; }).join("") + "</ol>" : "") + "</div>";
   return orderCard + '<div class="card"><h2>🏆 결과 발표</h2><p class="muted">버튼을 누르면 프로젝터의 결과 발표 화면이 바로 바뀌어요. 같은 버튼을 다시 누르면 처음부터 다시 시작해요.</p>' +
     '<div class="row" style="margin:14px 0">' + b("wait", "⏳ 대기 화면") + b("personal", "🙋 투자 결과 발표") + "</div>" +
     '<p class="muted">발표 화면에서 <b>클릭 또는 스페이스바</b>를 누를 때마다 3위 → 2위 → 1위 → 시상대 → 전체 순위가 하나씩 공개돼요. 투표를 마감하면 그 결과 화면이 자동으로 열려요.</p></div>' +
@@ -491,9 +492,9 @@ function renderShare(animate) {
     var cols = ord.length > 10 ? 2 : 1;
     st.innerHTML = '<h1 style="font-size:clamp(28px,4.5vw,64px)">🎲 발표 순서</h1><div style="display:grid;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:1.2vh 3vw;width:100%;max-width:1300px;text-align:left">' +
       ord.map(function (p, i) {
-        return '<div class="reveal" style="animation-delay:' + (i * 0.35) + 's;display:flex;align-items:center;gap:1.5vw;background:rgba(255,255,255,.08);border-radius:14px;padding:1.2vh 1.5vw;font-size:clamp(18px,2.4vw,34px);font-weight:800">' +
-          '<span style="color:var(--yellow);min-width:2.2em">' + (i + 1) + '번</span><span>' + esc(p.author || p.title) + '</span>' + (p.owner ? '<span style="color:#8C97C4;font-size:.6em;font-weight:600">' + esc(p.owner) + "</span>" : "") + "</div>";
-      }).join("") + "</div>";
+        return '<a href="' + esc(p.link || "#") + '" target="_blank" rel="noopener" onclick="event.stopPropagation();this.style.opacity=.45" class="reveal" style="animation-delay:' + (i * 0.35) + 's;display:flex;align-items:center;gap:1.5vw;background:rgba(255,255,255,.08);border-radius:14px;padding:1.2vh 1.5vw;font-size:clamp(18px,2.4vw,34px);font-weight:800;color:#fff;text-decoration:none;cursor:pointer">' +
+          '<span style="color:var(--yellow);min-width:2.2em">' + (i + 1) + '번</span><span>' + esc(p.author || p.title) + '</span>' + (p.owner ? '<span style="color:#8C97C4;font-size:.6em;font-weight:600">' + esc(p.owner) + "</span>" : "") + (p.link ? '<span style="margin-left:auto;font-size:.55em;color:var(--yellow)">작품 열기 ↗</span>' : "") + "</a>";
+      }).join("") + '</div><div class="hint" style="margin-top:2vh">이름을 누르면 작품이 새 창으로 열려요 · 연 작품은 흐리게 표시돼요</div>';
     if (animate !== false && V.orderSeq !== d.screenSeq) {
       V.orderSeq = d.screenSeq;
       ord.forEach(function (_, i) { tone(520 + i * 25, i * 0.35, 0.18, "triangle", 0.15); });
