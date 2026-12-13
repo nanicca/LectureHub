@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>홍콩 여행 길잡이</title>
+<meta name="claude:search" content="시니어 단체 여행객을 위한 홍콩 3박 4일 여행 도우미 샘플. 큰 글씨로 준비물을 하나씩 체크하고, 날짜별 일정과 집합 시간을 보고, 택시 기사에게 보여줄 호텔 주소와 비상 연락처를 확인한다. 손님이 일정 확인 버튼을 누르면 인솔자 화면에서 누가 확인했는지 보이는 모습을 시연하고, 인솔자는 탭 한 번으로 인원 점검을 한다. 여행 체크리스트, 패키지 여행 안내 앱.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+/* 설계: 한 화면에 한 가지 일. 아래 고정 메뉴 4개, 큰 글씨, 큰 누름 영역. 홍콩 택시의 빨강과 항구의 짙은 청록. */
+:root{
+  --bg:#f3f5f6; --surface:#ffffff; --ink:#14232b; --muted:#4d5f68; --line:#cfd8dc;
+  --accent:#c21d2b; --accent-ink:#ffffff; --harbor:#0f5a66; --harbor-soft:#e1eef0;
+  --good:#1b7a43; --good-soft:#e2f3e8; --warn:#8a5a00; --warn-soft:#fdf1d3;
+  --display:"Do Hyeon","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --han:"Noto Sans TC","PingFang HK","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0e171b; --surface:#18252b; --ink:#f0f4f5; --muted:#a9b9c0; --line:#34464e;
+    --accent:#ff6b6f; --accent-ink:#1a0506; --harbor:#7fd0dc; --harbor-soft:#17343a;
+    --good:#6fd596; --good-soft:#163524; --warn:#f2c14e; --warn-soft:#3a2f10;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e171b; --surface:#18252b; --ink:#f0f4f5; --muted:#a9b9c0; --line:#34464e;
+  --accent:#ff6b6f; --accent-ink:#1a0506; --harbor:#7fd0dc; --harbor-soft:#17343a;
+  --good:#6fd596; --good-soft:#163524; --warn:#f2c14e; --warn-soft:#3a2f10;
+}
+*{box-sizing:border-box}
+html{font-size:19px}
+html[data-size="2"]{font-size:22px}
+html[data-size="3"]{font-size:25px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.55;padding-bottom:6.2rem;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;line-height:1.25}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--harbor);outline-offset:3px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+header{background:var(--harbor);color:#fff;padding:14px 0 16px}
+:root[data-theme="dark"] header{background:#0b3a42}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header{background:#0b3a42}}
+header .wrap{display:flex;flex-direction:column;gap:10px}
+header h1{font-size:1.65rem}
+header .trip{font-size:.95rem;opacity:.95}
+.sizer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem}
+.sizer button{min-height:44px;padding:4px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff}
+.sizer button[aria-pressed="true"]{background:#fff;color:#0f5a66;font-weight:700}
+.sample{background:var(--warn-soft);color:var(--warn);font-size:.85rem;padding:8px 0;font-weight:500}
+
+main.wrap{padding-top:22px}
+section.view{display:none;flex-direction:column;gap:18px}
+section.view.on{display:flex}
+.view>h2{font-size:1.7rem}
+.lead{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:1.3rem}
+
+/* 준비물 */
+.progress{background:var(--surface);border:2px solid var(--harbor);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;position:sticky;top:8px;z-index:5}
+.progress strong{font-family:var(--display);font-weight:400;font-size:1.45rem}
+.progress.done{border-color:var(--good);background:var(--good-soft)}
+.bar{height:16px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--harbor);border-radius:999px;transition:width .25s}
+.progress.done .bar i{background:var(--good)}
+.group{display:flex;flex-direction:column;gap:10px}
+.group h3{font-size:1.3rem;color:var(--harbor)}
+.item{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:14px;min-height:72px;cursor:pointer}
+.item input{appearance:none;-webkit-appearance:none;flex:none;width:2.3rem;height:2.3rem;margin:2px 0 0;border:3px solid var(--muted);border-radius:8px;background:var(--surface);cursor:pointer;display:grid;place-items:center}
+.item input:checked{background:var(--good);border-color:var(--good)}
+.item input:checked::after{content:"";width:.65rem;height:1.2rem;border:solid var(--surface);border-width:0 .28rem .28rem 0;transform:rotate(45deg) translate(-.08rem,-.1rem)}
+.item .t{font-weight:700;font-size:1.1rem;display:block}
+.item .d{color:var(--muted);font-size:.95rem;display:block}
+.item:has(input:checked){border-color:var(--good);background:var(--good-soft)}
+.item:has(input:checked) .t{text-decoration:line-through;text-decoration-thickness:2px}
+.no{background:var(--warn-soft);border:2px solid var(--warn);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.no h3{font-size:1.3rem;color:var(--warn)}
+.no ul{margin:0;padding-left:1.2rem}
+
+/* 일정 */
+.day{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.day>h3{background:var(--harbor-soft);color:var(--harbor);padding:12px 16px;font-size:1.3rem;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.day>h3 small{font-family:var(--body);font-size:.9rem;color:var(--muted)}
+.day.today{border:3px solid var(--accent)}
+.day.today>h3::after{content:"오늘";background:var(--accent);color:var(--accent-ink);font-size:.9rem;padding:2px 12px;border-radius:999px}
+.meet{margin:14px 16px 0;border-left:6px solid var(--accent);background:var(--bg);padding:10px 14px;border-radius:0 10px 10px 0}
+.meet b{font-family:var(--display);font-weight:400;font-size:1.4rem;color:var(--accent);display:block}
+.day ol{list-style:none;margin:0;padding:8px 16px 14px;display:flex;flex-direction:column}
+.day li{display:grid;grid-template-columns:4.2rem 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.day li:last-child{border-bottom:0}
+.day time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--harbor)}
+.day li span small{display:block;color:var(--muted);font-size:.9rem}
+
+/* 도움 */
+.taxi{background:var(--surface);border:3px solid var(--accent);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.taxi h3{font-size:1.3rem}
+.han{font-family:var(--han);font-weight:700;font-size:1.5rem;line-height:1.4}
+.big{min-height:60px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1.1rem;padding:10px 18px}
+.ghost{min-height:56px;border-radius:12px;border:2px solid var(--muted);background:var(--surface);font-weight:700;padding:8px 18px}
+.steps{margin:0;padding-left:1.4rem;display:flex;flex-direction:column;gap:6px}
+.steps li::marker{font-weight:700;color:var(--accent)}
+.tel{display:flex;flex-direction:column;gap:10px}
+.tel a{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:68px;padding:10px 16px;border-radius:12px;border:2px solid var(--harbor);background:var(--harbor-soft);color:var(--ink);text-decoration:none}
+.tel a b{font-size:1.05rem}
+.tel a span{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--harbor)}
+.tel a small{flex-basis:100%;color:var(--muted);font-size:.88rem}
+.money{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.money div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.money b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.money span{color:var(--muted);font-size:.95rem;font-variant-numeric:tabular-nums}
+
+/* 인솔자 */
+.count{font-family:var(--display);font-size:2.4rem;line-height:1.1}
+.count small{font-family:var(--body);font-size:1rem;color:var(--muted);display:block}
+.roll{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.roll button{min-height:72px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:1.15rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px}
+.roll button small{font-weight:400;font-size:.85rem;color:var(--muted)}
+.roll button[aria-pressed="true"]{background:var(--good-soft);border-color:var(--good)}
+.roll button[aria-pressed="true"] small{color:var(--good);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+
+.status{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.status li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.status li:last-child{border-bottom:0}
+.status b{font-size:1.1rem}
+.status small{display:block;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.pill{border-radius:999px;padding:4px 14px;font-weight:700;font-size:.9rem;background:var(--warn-soft);color:var(--warn)}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.status li.new{animation:flash 1.6s}
+@keyframes flash{from{background:var(--good-soft)}to{background:transparent}}
+.thanks{background:var(--good-soft);border:2px solid var(--good);color:var(--good);border-radius:14px;padding:16px;font-weight:700;font-size:1.15rem}
+.demo{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:.88rem}
+
+/* 아래 메뉴 */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:2px solid var(--line);z-index:10}
+nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px 8px}
+nav a{min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.95rem}
+nav a svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current="page"]{background:var(--harbor);color:#fff}
+:root[data-theme="dark"] nav a[aria-current="page"]{color:#06272c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav a[aria-current="page"]{color:#06272c}}
+
+/* 크게 보기 */
+#show{position:fixed;inset:0;background:#fff;color:#111;z-index:50;display:none;flex-direction:column;justify-content:center;gap:22px;padding:24px;text-align:center;overflow:auto}
+#show.on{display:flex}
+#show .han{font-size:clamp(2rem,9vw,3.4rem);line-height:1.35}
+#show .en{font-size:1.2rem;font-weight:700}
+#show .ko{color:#444;font-size:1rem}
+#show button{align-self:center;min-width:60%;background:#111;color:#fff}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>홍콩 여행 길잡이</h1>
+    <p class="trip">2027년 3월 11일(목) ~ 14일(일) · 3박 4일</p>
+    <div class="sizer" role="group" aria-label="글자 크기">
+      <span>글자 크기</span>
+      <button type="button" id="size-1" data-size="1">보통</button>
+      <button type="button" id="size-2" data-size="2">크게</button>
+      <button type="button" id="size-3" data-size="3">아주 크게</button>
+    </div>
+  </div>
+</header>
+<div class="sample"><div class="wrap">샘플입니다. 날짜, 호텔, 전화번호, 이름은 모두 예시입니다. 확인 현황은 시연용이라 이 휴대폰 안에서만 움직입니다.</div></div>
+
+<main class="wrap">
+  <section class="view" id="view-checklist" aria-labelledby="h-checklist">
+    <h2 id="h-checklist">준비물 챙기기</h2>
+    <p class="lead">가방에 넣은 것은 네모 칸을 눌러 주세요. 다시 누르면 지워집니다.</p>
+    <div class="progress" id="progress" aria-live="polite">
+      <strong id="progress-text"></strong>
+      <div class="bar"><i id="progress-bar"></i></div>
+    </div>
+    <div id="groups"></div>
+    <div class="no">
+      <h3>가져가면 안 되는 것</h3>
+      <ul>
+        <li>전자담배 (홍콩은 반입 금지입니다)</li>
+        <li>담배는 19개비까지만 (그 이상은 세금을 냅니다)</li>
+        <li>보조배터리는 부치는 가방에 넣지 말고 들고 타세요</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="view" id="view-schedule" aria-labelledby="h-schedule">
+    <h2 id="h-schedule">일정표</h2>
+    <p class="lead">빨간 줄은 모이는 시간과 장소입니다. 10분 전에 와 주세요.</p>
+    <div class="card" id="who"></div>
+    <div id="days" style="display:flex;flex-direction:column;gap:18px"></div>
+    <div id="seen-box" aria-live="polite"></div>
+  </section>
+
+  <section class="view" id="view-help" aria-labelledby="h-help">
+    <h2 id="h-help">도움이 필요할 때</h2>
+    <div class="taxi">
+      <h3>호텔로 돌아가기</h3>
+      <p>택시 기사에게 이 화면을 보여 주세요.</p>
+      <p class="han">樣本酒店<br>九龍尖沙咀彌敦道100號</p>
+      <p class="lead">샘플 호텔 · 침사추이 네이선 로드 100</p>
+      <button type="button" class="big" id="show-open">기사님께 크게 보여주기</button>
+    </div>
+    <div class="card">
+      <h3>일행을 놓쳤을 때</h3>
+      <ol class="steps">
+        <li>그 자리에서 움직이지 말고 기다리세요.</li>
+        <li>아래 인솔자 번호로 전화하세요.</li>
+        <li>전화가 안 되면 택시를 타고 호텔로 가세요.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>전화하기</h3>
+      <p class="lead">누르면 전화가 걸립니다. 안 걸리면 번호를 직접 눌러 주세요.</p>
+      <div class="tel" id="tel"></div>
+    </div>
+    <div class="card">
+      <h3>홍콩 돈, 우리 돈으로 얼마?</h3>
+      <p class="lead">1 홍콩달러를 약 180원으로 계산한 예시입니다.</p>
+      <div class="money" id="money"></div>
+    </div>
+    <div class="card">
+      <h3>알아두면 좋은 것</h3>
+      <ol class="steps">
+        <li>길거리와 실내에서 담배를 피우면 벌금이 큽니다.</li>
+        <li>수돗물은 마시지 말고 생수를 드세요.</li>
+        <li>지하철 안에서는 음식을 먹으면 안 됩니다.</li>
+        <li>콘센트 모양이 달라서 어댑터가 필요합니다.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="view" id="view-leader" aria-labelledby="h-leader">
+    <h2 id="h-leader">인솔자 화면</h2>
+    <div class="card">
+      <h3>일정 확인 현황</h3>
+      <p class="count" id="cf-count" aria-live="polite"></p>
+      <p id="cf-missing" class="lead"></p>
+      <ul class="status" id="cf-list"></ul>
+      <p class="demo">시연용 버튼입니다. 실제 서비스에서는 손님이 본인 휴대폰에서 누르면 이 화면이 저절로 바뀝니다.</p>
+      <div class="row">
+        <button type="button" class="big" id="cf-sim">손님 한 분이 확인 누르기</button>
+        <button type="button" class="ghost" id="cf-reset">시연 처음으로</button>
+      </div>
+    </div>
+    <h3 style="font-size:1.4rem">인원 점검</h3>
+    <p class="lead">버스에 타거나 모일 때, 확인한 분의 이름을 눌러 주세요. 이 휴대폰에만 저장됩니다.</p>
+    <div class="card">
+      <p class="count" id="count" aria-live="polite"></p>
+      <p id="missing" class="lead"></p>
+    </div>
+    <div class="roll" id="roll"></div>
+    <div class="row">
+      <button type="button" class="ghost" id="roll-reset">처음부터 다시</button>
+    </div>
+  </section>
+</main>
+
+<nav aria-label="메뉴">
+  <div class="wrap">
+    <a href="#checklist" data-view="checklist"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>준비물</a>
+    <a href="#schedule" data-view="schedule"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>일정</a>
+    <a href="#help" data-view="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>도움</a>
+    <a href="#leader" data-view="leader"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 5.5a3.5 3.5 0 010 6M18 14.5a6 6 0 013.5 5.5"/></svg>인솔자</a>
+  </div>
+</nav>
+
+<div id="show" role="dialog" aria-modal="true" aria-label="호텔 주소 크게 보기">
+  <p class="han">樣本酒店<br>九龍尖沙咀<br>彌敦道100號</p>
+  <p class="en">Sample Hotel, 100 Nathan Road, Tsim Sha Tsui</p>
+  <p class="ko">이 호텔로 가 주세요 · 請載我去這間酒店</p>
+  <button type="button" class="big" id="show-close">닫기</button>
+</div>
+
+<script>
+(function(){
+  var store = {
+    get: function(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+    set: function(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  };
+  function el(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text != null) n.textContent = text; return n; }
+
+  /* ---------- 데이터 (샘플) ---------- */
+  var GROUPS = [
+    {name:"꼭 챙길 것", items:[
+      ["passport","여권","유효기간이 6개월 넘게 남았는지 보세요."],
+      ["phone","휴대폰과 충전기","충전기 줄도 함께 넣으세요."],
+      ["meds","매일 드시는 약","여행 날짜보다 이틀 치 더 넉넉히. 들고 타는 가방에 넣으세요."],
+      ["money","카드와 용돈","홍콩 돈 환전은 여행사에서 도와드립니다."],
+      ["glasses","안경, 돋보기","쓰시는 분만 챙기세요."]
+    ]},
+    {name:"옷과 신발", items:[
+      ["shoes","편한 운동화","많이 걷습니다. 새 신발보다 신던 신발이 좋습니다."],
+      ["clothes","갈아입을 옷 4일 치","속옷과 양말도 넉넉히."],
+      ["jacket","얇은 겉옷","실내 에어컨이 셉니다."],
+      ["umbrella","작은 우산","비가 자주 옵니다."]
+    ]},
+    {name:"있으면 편한 것", items:[
+      ["adapter","콘센트 어댑터","홍콩은 구멍이 3개인 네모난 모양입니다. 없으면 호텔에서 빌릴 수 있습니다."],
+      ["toiletries","칫솔, 치약","호텔에 없을 수 있습니다."],
+      ["bag","작은 가방","여권과 지갑을 넣고 앞으로 메는 가방."],
+      ["snack","간단한 간식","입맛에 안 맞을 때를 위해 김, 고추장 등."]
+    ]}
+  ];
+  var DAYS = [
+    {date:"2027-03-11", title:"첫째 날", sub:"3월 11일 목요일", meet:["오전 7시 30분","인천공항 1터미널 3층 M 카운터 앞"], list:[
+      ["07:30","공항에 모이기","여권을 손에 들고 오세요."],
+      ["10:00","인천 출발","비행 시간은 약 3시간 50분."],
+      ["12:50","홍콩 도착","홍콩은 한국보다 1시간 느립니다."],
+      ["15:00","호텔 도착, 휴식",""],
+      ["18:00","저녁 식사","광둥식 가정 요리."],
+      ["20:00","항구 야경 보기","침사추이 바닷가 레이저 쇼."]
+    ]},
+    {date:"2027-03-12", title:"둘째 날", sub:"3월 12일 금요일", meet:["오전 8시 30분","호텔 1층 로비"], list:[
+      ["07:00","아침 식사","호텔 2층 식당."],
+      ["08:30","로비에 모이기",""],
+      ["09:30","빅토리아 피크","전차를 타고 산 위 전망대로."],
+      ["12:00","점심 식사","딤섬."],
+      ["14:00","리펄스 베이, 스탠리 시장","바닷가 산책과 구경."],
+      ["18:30","저녁 식사 후 호텔",""]
+    ]},
+    {date:"2027-03-13", title:"셋째 날", sub:"3월 13일 토요일", meet:["오전 8시","호텔 1층 로비"], list:[
+      ["07:00","아침 식사",""],
+      ["08:00","로비에 모이기",""],
+      ["10:00","옹핑 케이블카","약 25분 동안 탑니다."],
+      ["11:00","큰 불상(천단대불)","계단이 많습니다. 아래에서 기다리셔도 됩니다."],
+      ["13:00","점심 식사","사찰 채식."],
+      ["15:00","타이오 어촌 마을",""],
+      ["19:00","저녁 식사 후 야시장","원하시는 분만."]
+    ]},
+    {date:"2027-03-14", title:"넷째 날", sub:"3월 14일 일요일", meet:["오전 9시","호텔 1층 로비 (짐을 모두 들고)"], list:[
+      ["07:30","아침 식사, 짐 싸기","방에 두고 온 물건이 없는지 보세요."],
+      ["09:00","로비에 모이기, 호텔 나서기",""],
+      ["10:00","시내 구경, 선물 사기",""],
+      ["12:00","점심 식사",""],
+      ["15:10","홍콩 출발",""],
+      ["19:40","인천 도착","수고하셨습니다."]
+    ]}
+  ];
+  var TELS = [
+    ["인솔자 (대표)","010-0000-0000","tel:+821000000000","한국어 · 24시간"],
+    ["현지 가이드","+852 0000 0000","tel:+85200000000","한국어"],
+    ["호텔 프런트","+852 0000 0000","tel:+85200000000","영어, 중국어"],
+    ["홍콩 긴급 전화 (경찰, 구급차)","999","tel:999","영어, 중국어"],
+    ["주홍콩 대한민국 총영사관","+852 2529 4141","tel:+85225294141","여권을 잃어버렸을 때. 출발 전 번호를 다시 확인하세요."]
+  ];
+  var GUESTS = ["김영자","이순자","박정희","최말순","정옥순","강복남","조영수","윤병철","장덕수","임춘자"];
+  var RATE = 180;
+
+  var PREP = [13,9,13,4,11,13,7,13,10,0];
+  var SEEN0 = {"guest-2":true,"guest-3":true,"guest-5":true,"guest-6":true,"guest-8":true,"guest-9":true};
+  var me = store.get("hk-trip-me", null);
+  var seen = store.get("hk-trip-seen", null) || JSON.parse(JSON.stringify(SEEN0));
+  function gid(i){ return "guest-" + (i+1); }
+
+  /* ---------- 글자 크기 ---------- */
+  function setSize(s){
+    document.documentElement.setAttribute("data-size", s);
+    document.querySelectorAll(".sizer button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.size === String(s) ? "true" : "false"); });
+    store.set("hk-trip-size", s);
+  }
+  document.querySelectorAll(".sizer button").forEach(function(b){ b.addEventListener("click", function(){ setSize(b.dataset.size); }); });
+  setSize(store.get("hk-trip-size", "1"));
+
+  /* ---------- 준비물 ---------- */
+  var checks = store.get("hk-trip-checks", {});
+  var total = 0;
+  var groupsBox = document.getElementById("groups");
+  groupsBox.style.cssText = "display:flex;flex-direction:column;gap:22px";
+  GROUPS.forEach(function(g){
+    var box = el("div","group"); box.appendChild(el("h3",null,g.name));
+    g.items.forEach(function(it){
+      total++;
+      var label = el("label","item");
+      var input = el("input"); input.type = "checkbox"; input.id = "chk-" + it[0]; input.checked = !!checks[it[0]];
+      input.addEventListener("change", function(){ checks[it[0]] = input.checked; store.set("hk-trip-checks", checks); drawProgress(); });
+      var txt = el("span"); txt.appendChild(el("span","t",it[1])); txt.appendChild(el("span","d",it[2]));
+      label.appendChild(input); label.appendChild(txt); box.appendChild(label);
+    });
+    groupsBox.appendChild(box);
+  });
+  function drawProgress(){
+    var n = 0; Object.keys(checks).forEach(function(k){ if(checks[k]) n++; });
+    var done = n >= total;
+    document.getElementById("progress").classList.toggle("done", done);
+    document.getElementById("progress-text").textContent = done ? "모두 챙기셨습니다. 준비 끝!" : total + "개 중 " + n + "개 챙겼습니다";
+    document.getElementById("progress-bar").style.width = Math.round(n / total * 100) + "%";
+    drawStatus();
+  }
+  function myChecks(){ var n = 0; Object.keys(checks).forEach(function(k){ if(checks[k]) n++; }); return n; }
+
+  /* ---------- 일정 확인 (시연) ---------- */
+  function drawWho(){
+    var box = document.getElementById("who"); box.textContent = "";
+    if(!me){
+      box.appendChild(el("h3",null,"어느 분이신가요?"));
+      box.appendChild(el("p","lead","본인 이름을 한 번만 눌러 주세요."));
+      var grid = el("div","roll");
+      GUESTS.forEach(function(name, i){
+        var b = el("button",null,name); b.type = "button"; b.id = "me-" + (i+1);
+        b.addEventListener("click", function(){ me = gid(i); store.set("hk-trip-me", me); drawWho(); });
+        grid.appendChild(b);
+      });
+      box.appendChild(grid);
+    } else {
+      box.appendChild(el("h3",null,GUESTS[+me.split("-")[1]-1] + " 님, 안녕하세요"));
+      var c = el("button","ghost","이름 바꾸기"); c.type = "button"; c.id = "me-change";
+      c.addEventListener("click", function(){ me = null; store.set("hk-trip-me", null); drawWho(); });
+      box.appendChild(c);
+    }
+    drawSeen(); drawStatus();
+  }
+  function drawSeen(){
+    var box = document.getElementById("seen-box"); box.textContent = "";
+    if(!me){ box.appendChild(el("p","lead","일정을 다 보셨으면, 맨 위에서 이름을 먼저 눌러 주세요.")); return; }
+    if(seen[me]){ box.appendChild(el("p","thanks","확인해 주셔서 감사합니다. 인솔자에게 전달되었습니다.")); return; }
+    var b = el("button","big","일정을 모두 확인했습니다"); b.type = "button"; b.id = "seen-btn"; b.style.width = "100%"; b.style.minHeight = "76px";
+    b.addEventListener("click", function(){ seen[me] = true; store.set("hk-trip-seen", seen); drawSeen(); drawStatus(me); });
+    box.appendChild(b);
+  }
+  function drawStatus(fresh){
+    var list = document.getElementById("cf-list"); if(!list) return;
+    list.textContent = ""; var miss = [];
+    GUESTS.forEach(function(name, i){
+      var id = gid(i), ok = !!seen[id]; if(!ok) miss.push(name);
+      var li = el("li", id === fresh ? "new" : null);
+      var left = el("span"); left.appendChild(el("b",null,name + (id === me ? " (나)" : "")));
+      left.appendChild(el("small",null,"준비물 " + (id === me ? myChecks() : PREP[i]) + " / " + total));
+      li.appendChild(left); li.appendChild(el("span","pill" + (ok ? " ok" : ""), ok ? "일정 확인함" : "아직 안 봄"));
+      list.appendChild(li);
+    });
+    var c = document.getElementById("cf-count"); c.textContent = "";
+    c.appendChild(document.createTextNode(GUESTS.length + "명 중 " + (GUESTS.length - miss.length) + "명"));
+    c.appendChild(el("small",null,"일정을 확인했습니다"));
+    document.getElementById("cf-missing").textContent = miss.length ? "전화로 안내할 분: " + miss.join(", ") : "모든 분이 일정을 확인하셨습니다.";
+  }
+  document.getElementById("cf-sim").addEventListener("click", function(){
+    for(var i = 0; i < GUESTS.length; i++){ var id = gid(i); if(!seen[id] && id !== me){ seen[id] = true; store.set("hk-trip-seen", seen); drawStatus(id); return; } }
+  });
+  document.getElementById("cf-reset").addEventListener("click", function(){
+    seen = JSON.parse(JSON.stringify(SEEN0)); store.set("hk-trip-seen", seen); drawSeen(); drawStatus();
+  });
+  drawProgress();
+
+  /* ---------- 일정 ---------- */
+  var now = new Date();
+  var today = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
+  var daysBox = document.getElementById("days");
+  DAYS.forEach(function(d){
+    var card = el("div","day" + (d.date === today ? " today" : ""));
+    var h = el("h3",null,d.title + " "); h.appendChild(el("small",null,d.sub)); card.appendChild(h);
+    var meet = el("p","meet"); meet.appendChild(el("b",null,d.meet[0] + " 집합")); meet.appendChild(document.createTextNode(d.meet[1])); card.appendChild(meet);
+    var ol = el("ol");
+    d.list.forEach(function(r){
+      var li = el("li"); li.appendChild(el("time",null,r[0]));
+      var s = el("span",null,r[1]); if(r[2]) s.appendChild(el("small",null,r[2])); li.appendChild(s); ol.appendChild(li);
+    });
+    card.appendChild(ol); daysBox.appendChild(card);
+  });
+  drawWho();
+
+  /* ---------- 도움 ---------- */
+  var telBox = document.getElementById("tel");
+  TELS.forEach(function(t){
+    var a = el("a"); a.href = t[2];
+    a.appendChild(el("b",null,t[0])); a.appendChild(el("span",null,t[1])); a.appendChild(el("small",null,t[3]));
+    telBox.appendChild(a);
+  });
+  var moneyBox = document.getElementById("money");
+  [10,50,100,500].forEach(function(v){
+    var d = el("div"); d.appendChild(el("b",null,v + " 홍콩달러")); d.appendChild(el("span",null,"약 " + (v*RATE).toLocaleString("ko-KR") + "원")); moneyBox.appendChild(d);
+  });
+  var show = document.getElementById("show");
+  document.getElementById("show-open").addEventListener("click", function(){ show.classList.add("on"); document.getElementById("show-close").focus(); });
+  document.getElementById("show-close").addEventListener("click", function(){ show.classList.remove("on"); document.getElementById("show-open").focus(); });
+
+  /* ---------- 인원 점검 ---------- */
+  var roll = store.get("hk-trip-roll", {});
+  var rollBox = document.getElementById("roll");
+  var resetBtn = document.getElementById("roll-reset");
+  var armed = false;
+  GUESTS.forEach(function(name, i){
+    var b = el("button"); b.type = "button"; b.id = "guest-" + (i+1);
+    var st = el("small");
+    b.appendChild(document.createTextNode(name)); b.appendChild(st);
+    function paint(){ var on = !!roll[b.id]; b.setAttribute("aria-pressed", on ? "true" : "false"); st.textContent = on ? "확인함" : "아직"; }
+    b.addEventListener("click", function(){ roll[b.id] = !roll[b.id]; store.set("hk-trip-roll", roll); paint(); drawCount(); disarm(); });
+    b._paint = paint; paint(); rollBox.appendChild(b);
+  });
+  function drawCount(){
+    var miss = []; GUESTS.forEach(function(n, i){ if(!roll["guest-" + (i+1)]) miss.push(n); });
+    var c = document.getElementById("count"); c.textContent = "";
+    c.appendChild(document.createTextNode(GUESTS.length + "명 중 " + (GUESTS.length - miss.length) + "명"));
+    c.appendChild(el("small",null,"확인했습니다"));
+    document.getElementById("missing").textContent = miss.length ? "아직 안 오신 분: " + miss.join(", ") : "모두 오셨습니다. 출발하셔도 됩니다.";
+  }
+  function disarm(){ armed = false; resetBtn.textContent = "처음부터 다시"; }
+  resetBtn.addEventListener("click", function(){
+    if(!armed){ armed = true; resetBtn.textContent = "한 번 더 누르면 모두 지워집니다"; return; }
+    roll = {}; store.set("hk-trip-roll", roll);
+    rollBox.querySelectorAll("button").forEach(function(b){ b._paint(); });
+    drawCount(); disarm();
+  });
+  drawCount();
+
+  /* ---------- 화면 바꾸기 ---------- */
+  var VIEWS = ["checklist","schedule","help","leader"];
+  function route(){
+    var v = location.hash.replace("#","");
+    if(VIEWS.indexOf(v) < 0) v = "checklist";
+    VIEWS.forEach(function(n){ document.getElementById("view-" + n).classList.toggle("on", n === v); });
+    document.querySelectorAll("nav a").forEach(function(a){ if(a.dataset.view === v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
