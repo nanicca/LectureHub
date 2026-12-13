@@ -382,3 +382,14 @@ td:first-child { font-weight: 700; min-width: 92px; }
 .point-box .small { margin-top: 12px; opacity: 0.9; white-space: pre-line; }
 .block p.para { white-space: pre-line; }
 @media (max-width: 640px) { .icards.cols-2 { grid-template-columns: 1fr; } .point-box .big { font-size: 21px; } }
+
+/* ---------- 교안 캡처 이미지 ---------- */
+.shots { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; align-items: flex-start; }
+.shot { flex: 1 1 300px; margin: 0; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px; box-shadow: var(--shadow); }
+.shot.phone { flex: 0 1 230px; }
+.shot img { display: block; width: 100%; max-height: 460px; object-fit: contain; border-radius: 8px; background: #f2f4f5; }
+.shot.phone img { max-height: 460px; }
+.shot figcaption { font-size: 13.5px; color: var(--text-sub); text-align: center; margin-top: 8px; }
+.shot a:hover img { opacity: 0.92; }
+@media (max-width: 640px) { .shot.phone { flex: 1 1 45%; } }

@@ -186,6 +186,15 @@ function renderSession() {
         .join("")}</ul>`;
     }
 
+    // 교안 캡처 이미지 — 이미지: [{파일, 설명, 폰: true(휴대폰 세로 화면)}] · 누르면 원본 크기로
+    if (s.이미지 && s.이미지.length) {
+      html += `<div class="shots">${s.이미지.map((m) => `
+        <figure class="shot${m.폰 ? " phone" : ""}">
+          <a href="${esc(m.파일)}" target="_blank" rel="noopener"><img src="${esc(m.파일)}" alt="${esc(m.설명 || "")}" loading="lazy"></a>
+          ${m.설명 ? `<figcaption>${esc(m.설명)}</figcaption>` : ""}
+        </figure>`).join("")}</div>`;
+    }
+
     // 메모(※ 주의) · 바로가기 버튼 — 모든 섹션 공통
     if (s.메모) html += `<div class="note">※ ${esc(s.메모)}</div>`;
     const links = [].concat(s.원본 || [], s.링크 || []).filter((o) => o && o.주소);
