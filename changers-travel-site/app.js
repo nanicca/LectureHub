@@ -11,17 +11,39 @@ const label = (c) => c.표시 || `${c.번호}차시`;
 // 프롬프트 안의 [고칠 부분]을 주황색으로 강조
 const mark = (s) => esc(s).replace(/\[([^\]\n]*)\]/g,'<span class="fill">[$1]</span>');
 
+/* ---------- 공개 잠금 ----------
+ *  data.js 회차목록의 '공개일'(없으면 강의일자) 전에는 그 날 내용을 잠급니다.
+ *  강사 미리보기: 주소 끝에 ?preview=1 (끄기: ?preview=0) */
+const qs = new URLSearchParams(location.search);
+if (qs.get("preview") === "1") localStorage.setItem("preview", "1");
+if (qs.get("preview") === "0") localStorage.removeItem("preview");
+const isPreview = () => localStorage.getItem("preview") === "1";
+const todayStr = () => {
+  const t = new Date();
+  return `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, "0")}.${String(t.getDate()).padStart(2, "0")}`;
+};
+const openDate = (x) => x.공개일 || x.강의일자 || "";
+const isLocked = (x) => !!x && !isPreview() && openDate(x) > todayStr();
+const lockBox = (x) => `
+  <div class="locked">
+    <div class="lock-ico">🔒</div>
+    <h3>${x.회차}일차 내용은 ${esc(openDate(x))}에 공개됩니다</h3>
+    <p>강의 당일에 이 화면에서 바로 열려요.</p>
+    <a class="btn" href="index.html">지금 열린 강의로 가기</a>
+  </div>`;
+
 /* ---------- 메인 페이지 렌더 ---------- */
 function renderIndex() {
   const d = 강의정보;
 
   // 회차 탭 (?r=2 처럼 주소로도 열림, 없으면 마지막 회차)
   const rq = parseInt(new URLSearchParams(location.search).get("r"), 10);
-  const today = new Date().toISOString().slice(0, 10).replace(/-/g, ".");
-  const upcoming = d.회차목록.find((x) => (x.강의일자 || "") >= today);
-  const r = d.회차목록.find((x) => x.회차 === rq) || upcoming || d.회차목록[d.회차목록.length - 1];
+  const today = todayStr();
+  const opened = d.회차목록.filter((x) => !isLocked(x));
+  const upcoming = opened.find((x) => (x.강의일자 || "") >= today);
+  const r = d.회차목록.find((x) => x.회차 === rq) || upcoming || opened[opened.length - 1] || d.회차목록[0];
   document.getElementById("회차탭").innerHTML = d.회차목록
-    .map((x) => `<a href="index.html?r=${x.회차}" class="${x === r ? "active" : ""}"${x === r ? ' aria-current="page"' : ""}>${x.회차}일차 <small>${esc(x.강의일자)}</small></a>`)
+    .map((x) => `<a href="index.html?r=${x.회차}" class="${x === r ? "active" : ""}${isLocked(x) ? " is-locked" : ""}"${x === r ? ' aria-current="page"' : ""}>${isLocked(x) ? "🔒 " : ""}${x.회차}일차 <small>${esc(x.강의일자)}</small></a>`)
     .join("");
 
   // 강의 시작 전 준비사항 (회차를 지정하면 그 날에만)
@@ -54,6 +76,14 @@ function renderIndex() {
     <div class="name">${esc(d.강사.이름)} <span>강사</span></div>
     <div class="tags">${tags}</div>
     ${intro}${blog}`;
+
+  // 잠긴 날: 차시·자료 대신 안내만
+  if (isLocked(r)) {
+    document.getElementById("차시목록").innerHTML = lockBox(r);
+    const fs = document.getElementById("자료섹션");
+    if (fs) fs.style.display = "none";
+    return;
+  }
 
   // 차시 카드
   document.getElementById("차시목록").innerHTML = d.차시
@@ -108,6 +138,13 @@ function renderSession() {
   if (!c) {
     document.getElementById("세션본문").innerHTML =
       '<p>해당 차시를 찾을 수 없습니다. <a href="index.html">목록으로</a></p>';
+    return;
+  }
+  if (isLocked(r)) {
+    document.title = `${r.회차}일차 · 공개 전`;
+    document.getElementById("상단네비").innerHTML = '<a class="home" href="index.html">← 목록</a>';
+    document.getElementById("세션히어로").innerHTML = "";
+    document.getElementById("세션본문").innerHTML = lockBox(r);
     return;
   }
 

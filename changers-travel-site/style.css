@@ -401,3 +401,11 @@ td:first-child { font-weight: 700; min-width: 92px; }
 .prep .section-title { margin-bottom: 4px; }
 .prep img { display: block; width: 100%; max-width: 900px; margin: 14px auto 0; border-radius: 10px; border: 1px solid var(--border); }
 .prep .prep-btn { display: inline-block; margin-top: 16px; }
+
+/* ---------- 공개 전 잠금 ---------- */
+.rounds a.is-locked { opacity: .6; }
+.locked { grid-column: 1 / -1; text-align: center; background: var(--card); border: 2px dashed var(--border);
+  border-radius: var(--radius); padding: 48px 24px; }
+.locked .lock-ico { font-size: 44px; margin-bottom: 8px; }
+.locked h3 { margin: 0 0 8px; color: var(--main); font-size: 1.3rem; }
+.locked p { margin: 0 0 20px; color: var(--muted, #667); }
