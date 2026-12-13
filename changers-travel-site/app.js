@@ -24,6 +24,18 @@ function renderIndex() {
     .map((x) => `<a href="index.html?r=${x.회차}" class="${x === r ? "active" : ""}"${x === r ? ' aria-current="page"' : ""}>${x.회차}일차 <small>${esc(x.강의일자)}</small></a>`)
     .join("");
 
+  // 강의 시작 전 준비사항 (회차를 지정하면 그 날에만)
+  const prep = document.getElementById("시작안내");
+  const pv = (d.시작안내 || []).filter((p) => !p.회차 || p.회차 === r.회차);
+  if (prep && pv.length) {
+    prep.hidden = false;
+    prep.innerHTML = pv.map((p) => `
+      <h2 class="section-title">${esc(p.제목 || "강의 시작 전 준비사항")}</h2>
+      ${p.설명 ? `<p class="section-sub">${esc(p.설명)}</p>` : ""}
+      ${p.이미지 ? `<a href="${esc(p.이미지)}" target="_blank" rel="noopener"><img src="${esc(p.이미지)}" alt="${esc(p.제목 || "")}"></a>` : ""}
+      ${p.링크 ? `<a class="btn prep-btn" href="${esc(p.링크)}" target="_blank" rel="noopener">${esc(p.버튼 || "바로 열기")} ↗</a>` : ""}`).join("");
+  }
+
   // 헤더
   setText("강의명", r.강의명);
   setText("부제", r.부제);

@@ -394,3 +394,10 @@ td:first-child { font-weight: 700; min-width: 92px; }
 .shot a:hover img { opacity: 0.92; }
 @media (max-width: 640px) { .shot.phone { flex: 1 1 45%; } }
 .shot figcaption a { color: var(--main); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 강의 시작 전 준비사항 (목록 맨 위) ---------- */
+.prep { margin: 32px 0 8px; background: var(--card); border: 2px solid var(--point); border-radius: var(--radius);
+  padding: 22px 24px 24px; box-shadow: var(--shadow); text-align: center; }
+.prep .section-title { margin-bottom: 4px; }
+.prep img { display: block; width: 100%; max-width: 900px; margin: 14px auto 0; border-radius: 10px; border: 1px solid var(--border); }
+.prep .prep-btn { display: inline-block; margin-top: 16px; }
