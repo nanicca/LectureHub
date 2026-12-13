@@ -26,7 +26,7 @@ const 강의정보 = {
     { 회차: 1, 이름: "제미나이 (Gemini)", 링크: "https://gemini.google.com", 설명: "gemini.google.com · 구글 계정 로그인", 버튼: "바로가기" },
     { 회차: 1, 이름: "ChatGPT", 링크: "https://chatgpt.com", 설명: "제미나이가 막힐 때 같은 프롬프트로", 버튼: "바로가기" },
     { 회차: 1, 이름: "Claude", 링크: "https://claude.ai", 설명: "제미나이가 막힐 때 같은 프롬프트로", 버튼: "바로가기" },
-    { 회차: 1, 이름: "샘플 · 상품 소개 페이지", 링크: "https://gemini.google.com/share/c02b79d438147459df7044bdc8b70453", 설명: "1일차에 만들 결과 예시 (채승우 선생님 제작)", 버튼: "열어 보기" },
+    { 회차: 1, 이름: "샘플 · 상품 소개 페이지", 링크: "https://gemini.google.com/share/c02b79d438147459df7044bdc8b70453?skid=b6c37012-f946-4372-a830-51a496f02f63", 설명: "1일차에 만들 결과 예시 (채승우 선생님 제작)", 버튼: "열어 보기" },
     { 회차: 2, 이름: "패들렛 · 완성 링크 · 질문 · 소감", 링크: "https://padlet.com/nanicca00/ai-s026cbxtncwjnn8unvrj", 설명: "로그인 없이 써요 · 제목에 여행사 이름", 버튼: "참여하기", 이미지: "padlet-qr.png" },
     { 회차: 2, 이름: "제미나이 (Gemini)", 링크: "https://gemini.google.com", 설명: "gemini.google.com · 구글 계정 로그인", 버튼: "바로가기" },
     { 회차: 2, 이름: "ChatGPT", 링크: "https://chatgpt.com", 설명: "다른 AI에서 이어 가기", 버튼: "바로가기" },
@@ -72,14 +72,14 @@ const 강의정보 = {
             { 제목: "2일차 · 여행 길잡이", 내용: "손님 휴대폰용" }
           ],
           링크: [
-            { 주소: "https://gemini.google.com/share/c02b79d438147459df7044bdc8b70453", 라벨: "샘플 · 상품 소개 페이지" },
+            { 주소: "https://gemini.google.com/share/c02b79d438147459df7044bdc8b70453?skid=b6c37012-f946-4372-a830-51a496f02f63", 라벨: "샘플 · 상품 소개 페이지" },
             { 주소: "sample-flight.html", 라벨: "샘플 · 항공편 검색" },
             { 주소: "sample-guide.html", 라벨: "샘플 · 여행 길잡이" }
           ],
           이미지: [
-            { 파일: "img/sample-product.jpg", 설명: "1일차 · 상품 소개 페이지" },
-            { 파일: "img/sample-flight.png", 설명: "2일차 · 항공편 검색" },
-            { 파일: "img/guide-1.png", 설명: "2일차 · 여행 길잡이", 폰: true }
+            { 파일: "img/sample-product.jpg", 설명: "1일차 · 상품 소개 페이지", 링크: "https://gemini.google.com/share/c02b79d438147459df7044bdc8b70453?skid=b6c37012-f946-4372-a830-51a496f02f63" },
+            { 파일: "img/sample-flight.png", 설명: "2일차 · 항공편 검색", 링크: "sample-flight.html" },
+            { 파일: "img/guide-1.png", 설명: "2일차 · 여행 길잡이", 폰: true, 링크: "sample-guide.html" }
           ]
         },
         {

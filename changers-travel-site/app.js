@@ -190,8 +190,8 @@ function renderSession() {
     if (s.이미지 && s.이미지.length) {
       html += `<div class="shots">${s.이미지.map((m) => `
         <figure class="shot${m.폰 ? " phone" : ""}">
-          <a href="${esc(m.파일)}" target="_blank" rel="noopener"><img src="${esc(m.파일)}" alt="${esc(m.설명 || "")}" loading="lazy"></a>
-          ${m.설명 ? `<figcaption>${esc(m.설명)}</figcaption>` : ""}
+          <a href="${esc(m.링크 || m.파일)}" target="_blank" rel="noopener"><img src="${esc(m.파일)}" alt="${esc(m.설명 || "")}" loading="lazy"></a>
+          ${m.설명 ? `<figcaption>${m.링크 ? `<a href="${esc(m.링크)}" target="_blank" rel="noopener">${esc(m.설명)} ↗</a>` : esc(m.설명)}</figcaption>` : ""}
         </figure>`).join("")}</div>`;
     }
 

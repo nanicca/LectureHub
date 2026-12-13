@@ -393,3 +393,4 @@ td:first-child { font-weight: 700; min-width: 92px; }
 .shot figcaption { font-size: 13.5px; color: var(--text-sub); text-align: center; margin-top: 8px; }
 .shot a:hover img { opacity: 0.92; }
 @media (max-width: 640px) { .shot.phone { flex: 1 1 45%; } }
+.shot figcaption a { color: var(--main); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
