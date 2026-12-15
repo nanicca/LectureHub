@@ -243,7 +243,7 @@ function renderSession() {
 
     // 교안 캡처 이미지 — 이미지: [{파일, 설명, 폰: true(휴대폰 세로 화면)}] · 누르면 원본 크기로
     if (s.이미지 && s.이미지.length) {
-      html += `<div class="shots">${s.이미지.map((m) => `
+      html += `<div class="shots${s.이미지.length === 4 ? " two" : ""}">${s.이미지.map((m) => `
         <figure class="shot${m.폰 ? " phone" : ""}">
           <a href="${esc(m.링크 || m.파일)}" target="_blank" rel="noopener"><img src="${esc(m.파일)}" alt="${esc(m.설명 || "")}" loading="lazy"></a>
           ${m.설명 ? `<figcaption>${m.링크 ? `<a href="${esc(m.링크)}" target="_blank" rel="noopener">${esc(m.설명)} ↗</a>` : esc(m.설명)}</figcaption>` : ""}
