@@ -241,6 +241,15 @@ function renderSession() {
         .join("")}</ul>`;
     }
 
+    // 영상 — 영상: [{파일, 표지, 설명}] · 화면 안에서 바로 재생
+    if (s.영상 && s.영상.length) {
+      html += `<div class="shots">${s.영상.map((m) => `
+        <figure class="shot clip">
+          <video src="${esc(m.파일)}"${m.표지 ? ` poster="${esc(m.표지)}"` : ""} controls playsinline preload="metadata"></video>
+          ${m.설명 ? `<figcaption>${esc(m.설명)}</figcaption>` : ""}
+        </figure>`).join("")}</div>`;
+    }
+
     // 교안 캡처 이미지 — 이미지: [{파일, 설명, 폰: true(휴대폰 세로 화면)}] · 누르면 원본 크기로
     if (s.이미지 && s.이미지.length) {
       html += `<div class="shots${s.이미지.length === 4 ? " two" : ""}">${s.이미지.map((m) => `
