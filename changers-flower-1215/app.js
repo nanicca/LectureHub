@@ -62,10 +62,12 @@ function renderIndex() {
   if (files.length === 0) {
     document.getElementById("자료섹션").style.display = "none";
   } else {
+    const kinds = [...new Set(files.map((f) => f.종류 || "도구"))];
+    if (kinds.length > 1) filesEl.insertAdjacentHTML("beforebegin", `<div class="kind-legend">${kinds.map((k) => `<span class="kind-${esc(k)}"><i></i>${esc({패들렛: "결과 올리기", 도구: "도구 바로가기", 샘플: "실습 샘플 사진", 레퍼런스: "레퍼런스 샘플"}[k] || k)}</span>`).join("")}</div>`);
     filesEl.innerHTML = files
       .map(
         (f) => `
-        <div class="file">
+        <div class="file kind-${esc(f.종류 || "도구")}">
           ${f.이미지
             ? `<a href="${esc(f.이미지)}" target="_blank" rel="noopener"><img src="${esc(f.이미지)}" alt="QR" style="width:76px;height:76px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--border)"></a>`
             : `<span class="ico">📄</span>`}
