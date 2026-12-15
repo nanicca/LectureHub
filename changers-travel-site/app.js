@@ -191,7 +191,7 @@ function renderSession() {
     if (isInfo(secs[i]) && isInfo(secs[i + 1])) { half[i] = half[i + 1] = true; i++; }
   }
   secs.forEach((s, i) => {
-    html += `<section class="block${half[i] ? " half" : ""}" id="sec-${i}"><h2>${esc(s.제목)}</h2>`;
+    html += `<section class="block${half[i] ? " half" : ""}" id="sec-${i}">${s.표시 ? `<span class="when${s.색 === "없음" ? " no" : ""}">${esc(s.표시)}</span>` : ""}<h2>${esc(s.제목)}</h2>`;
 
     if (s.설명 && s.type !== "실습") html += `<p class="lead">${esc(s.설명)}</p>`;
 
