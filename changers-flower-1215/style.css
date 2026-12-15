@@ -476,3 +476,4 @@ footer { border-top: 3px solid var(--peach); }
 .dl-files .file { padding: 12px 14px; gap: 12px; }
 .figs .fig img, .figs .fig video { max-height: 420px; width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; }
 .figs.cols-1 .fig img { max-height: none; width: 100%; }
+.kind-큐알 { --k: #8e1e4c; }

@@ -73,7 +73,7 @@ function renderIndex() {
   if (files.length === 0) {
     document.getElementById("자료섹션").style.display = "none";
   } else {
-    const KIND = {패들렛: "결과 올리기", 도구: "도구 바로가기", 전후: "포장 전·후 사진 (실습 1)", 샘플: "샘플 이미지 5장", 레퍼런스: "레퍼런스 이미지 6장"};
+    const KIND = {큐알: "강의 사이트 QR", 패들렛: "결과 올리기", 도구: "도구 바로가기", 전후: "포장 전·후 사진 (실습 1)", 샘플: "샘플 이미지 5장", 레퍼런스: "레퍼런스 이미지 6장"};
     const kinds = [...new Set(files.map((f) => f.종류 || "도구"))];
     let prevKind = null;
     filesEl.innerHTML = files
