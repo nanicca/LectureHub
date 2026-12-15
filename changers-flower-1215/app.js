@@ -11,6 +11,17 @@ const label = (c) => c.표시 || `${c.번호}차시`;
 // 프롬프트 안의 [고칠 부분]을 주황색으로 강조
 const mark = (s) => esc(s).replace(/\[([^\]\n]*)\]/g,'<span class="fill">[$1]</span>');
 
+
+// 그림 한 장(이미지·GIF·영상) — "파일명" 또는 { 파일, 캡션 }
+const fig = (m) => {
+  const f = typeof m === "string" ? m : m.파일;
+  const cap = typeof m === "string" ? "" : (m.캡션 || "");
+  const body = /\.mp4$/i.test(f)
+    ? `<video src="${esc(f)}" controls playsinline preload="metadata"></video>`
+    : `<a href="${esc(f)}" target="_blank" rel="noopener" title="크게 보기"><img src="${esc(f)}" loading="lazy" alt="${esc(cap)}"></a>`;
+  return `<figure class="fig">${body}${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}</figure>`;
+};
+
 /* ---------- 메인 페이지 렌더 ---------- */
 function renderIndex() {
   const d = 강의정보;
@@ -154,8 +165,11 @@ function renderSession() {
         .join("")}</tr></thead><tbody>${s.행
         .map((r) => `<tr>${r.map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`)
         .join("")}</tbody></table>`;
+      if (s.팁) html += `<p class="tip">${esc(s.팁)}</p>`;
     } else if (s.type === "실습") {
-      if (s.설명) html += `<p>${esc(s.설명)}</p>`;
+      const pics = s.그림 || [];
+      if (pics.length) html += `<div class="pr-row"><div class="pr-main">`;
+      if (s.설명) html += `<p class="note">${esc(s.설명)}</p>`;
       // 프롬프트가 여러 개면 가로로 배치 (가로: false 면 세로, 숫자면 칸 수 지정)
       const n = s.프롬프트.length;
       const cols = s.가로 === false ? 1 : (typeof s.가로 === "number" ? s.가로 : Math.min(n, 3));
@@ -168,12 +182,37 @@ function renderSession() {
         </div>`;
       });
       html += `</div>`;
+      if (s.단계 && s.단계.length) html += `<ol class="steps">${s.단계.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`;
+      if (s.팁) html += `<p class="tip">${esc(s.팁)}</p>`;
+      if (pics.length) html += `</div><div class="pr-side">${pics.map(fig).join("")}</div></div>`;
       if (s.원본 && s.원본.주소) {
         html += `<div class="source">
           <a class="source-btn" href="${esc(s.원본.주소)}" target="_blank" rel="noopener">▶ ${esc(s.원본.라벨 || "원본 보기")} ↗</a>
           ${s.원본.설명 ? `<span class="source-note">${esc(s.원본.설명)}</span>` : ""}
         </div>`;
       }
+    } else if (s.type === "이미지") {
+      if (s.설명) html += `<p class="note">${esc(s.설명)}</p>`;
+      const n = s.항목.length;
+      const cols = s.칸 || Math.min(n, 3);
+      html += `<div class="figs cols-${cols}">${s.항목.map(fig).join("")}</div>`;
+      if (s.팁) html += `<p class="tip">${esc(s.팁)}</p>`;
+    } else if (s.type === "다운로드") {
+      // 실습용 사진 내려받기 — 썸네일 + 다운로드 버튼 (종류별 색)
+      if (s.설명) html += `<p class="note">${esc(s.설명)}</p>`;
+      html += `<div class="files dl-files">${s.항목.map((f) => `
+        <div class="file kind-${esc(s.종류 || "샘플")}">
+          <a href="${esc(f.파일)}" target="_blank" rel="noopener"><img src="${esc(f.파일)}" loading="lazy" alt="" class="dl-thumb"></a>
+          <div><div class="name">${esc(f.이름)}</div><div class="desc">${esc(f.설명 || "")}</div></div>
+          <a class="btn" href="${esc(f.파일)}" download="${esc(f.다운로드 || f.파일)}">다운로드</a>
+        </div>`).join("")}</div>`;
+    } else if (s.type === "카드") {
+      if (s.설명) html += `<p class="note">${esc(s.설명)}</p>`;
+      const cols = s.칸 || Math.min(s.항목.length, 4);
+      html += `<div class="infocards cols-${cols}">${s.항목.map((c, i) => `<div class="infocard">
+          <div class="ic-head">${s.번호 === false ? "" : `<span class="ic-num">${i + 1}</span>`}<strong>${esc(c.제목)}</strong></div>
+          <p>${esc(c.내용 || "")}</p>${c.꼬리 ? `<span class="ic-tail">${esc(c.꼬리)}</span>` : ""}</div>`).join("")}</div>`;
+      if (s.팁) html += `<p class="tip">${esc(s.팁)}</p>`;
     } else if (s.type === "슬라이드") {
       // 교안 슬라이드 이미지 + (있으면) 오른쪽에 복사 프롬프트, 아래에 GIF·영상
       const ps = s.프롬프트 || [];
@@ -202,6 +241,7 @@ function renderSession() {
       html += `<ul class="checklist">${s.항목
         .map((it) => `<li>${esc(it)}</li>`)
         .join("")}</ul>`;
+      if (s.팁) html += `<p class="tip">${esc(s.팁)}</p>`;
     }
 
     html += `</section>`;

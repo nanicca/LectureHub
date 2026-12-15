@@ -432,3 +432,47 @@ td:first-child { font-weight: 700; min-width: 92px; }
 .copy-btn:active { box-shadow: 0 0 0 var(--point-dark), 0 2px 6px rgba(224, 69, 123, .2); }
 .prompt .copy-btn.done { background: var(--leaf); box-shadow: 0 2px 0 #1e5e3c, 0 4px 10px rgba(47, 138, 91, .25); }
 footer { border-top: 3px solid var(--peach); }
+
+/* ---------- 웹 콘텐츠: 그림 · 정보 카드 · 단계 · 팁 ---------- */
+.note { white-space: pre-line; color: var(--text); margin-bottom: 6px; }
+.tip { white-space: pre-line; margin-top: 14px; background: var(--peach); border-left: 4px solid var(--point); border-radius: 10px; padding: 12px 16px; font-size: 15px; }
+.fig { margin: 0; }
+.fig img, .fig video { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+.fig video { background: #000; max-height: 560px; }
+.fig figcaption { font-size: 13px; color: var(--text-sub); text-align: center; margin-top: 6px; }
+.figs { display: grid; gap: 14px; margin-top: 10px; align-items: start; }
+.figs.cols-1 { grid-template-columns: minmax(0, 860px); }
+.figs.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.figs.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.figs.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.figs.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.figs.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pr-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.pr-side { display: grid; gap: 12px; }
+.pr-side .fig img, .pr-side .fig video { max-height: 520px; object-fit: contain; }
+.steps { margin: 14px 0 0 22px; display: grid; gap: 4px; }
+.steps li::marker { color: var(--point); font-weight: 800; }
+.infocards { display: grid; gap: 14px; margin-top: 8px; }
+.infocards.cols-1 { grid-template-columns: 1fr; }
+.infocards.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.infocards.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.infocards.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.infocard { background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--point); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.ic-head { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.ic-num { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--point); color: #fff; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+.infocard p { white-space: pre-line; color: var(--text-sub); font-size: 14px; margin-top: 8px; flex: 1; }
+.ic-tail { margin-top: 10px; align-self: flex-start; font-size: 12px; font-weight: 700; color: var(--point-dark); background: var(--peach); border-radius: 999px; padding: 3px 10px; }
+@media (max-width: 900px) {
+  .pr-row { grid-template-columns: 1fr; }
+  .figs.cols-3, .figs.cols-4, .figs.cols-5, .figs.cols-6, .infocards.cols-3, .infocards.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { .figs, .infocards { grid-template-columns: 1fr !important; } }
+
+.dl-files { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
+.dl-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block; }
+@media (max-width: 900px) { .dl-files { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .dl-files { grid-template-columns: 1fr; } }
+.dl-files { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important; }
+.dl-files .file { padding: 12px 14px; gap: 12px; }
+.figs .fig img, .figs .fig video { max-height: 420px; width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; }
+.figs.cols-1 .fig img { max-height: none; width: 100%; }
