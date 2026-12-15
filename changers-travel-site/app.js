@@ -215,6 +215,8 @@ function renderSession() {
         .join("")}</tbody></table>`;
     } else if (s.type === "실습") {
       if (s.설명) html += `<p>${esc(s.설명)}</p>`;
+      // 파일: {제목, 설명, 목록[{주소, 이름, 라벨, 설명}]} 이면 실습 위에 내려받기 상자
+      if (s.파일) html += `<div class="file-box"><b>${esc(s.파일.제목)}</b>${s.파일.설명 ? `<p>${esc(s.파일.설명)}</p>` : ""}<div class="fs">${s.파일.목록.map((f) => `<div><a href="${esc(f.주소)}" download="${esc(f.이름)}">⬇ ${esc(f.라벨)} 내려받기</a><span>${esc(f.설명 || "")}</span></div>`).join("")}</div></div>`;
       // 경고: {제목, 항목, 내용} 이면 빨간 경고 상자
       if (s.경고) html += `<div class="danger-alert"><span class="ic">🚨</span><div><b>${esc(s.경고.제목)}</b><div class="xs">${(s.경고.항목 || []).map((x) => `<span>✕ ${esc(x)}</span>`).join("")}</div><p>${esc(s.경고.내용 || "")}</p></div></div>`;
       // 캔버스: true 면 실습 맨 앞에 "캔버스 먼저 켜기" 알림

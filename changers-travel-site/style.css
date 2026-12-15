@@ -429,3 +429,11 @@ td:first-child { font-weight: 700; min-width: 92px; }
 .danger-alert .xs span { padding: 6px 16px; border-radius: 999px; background: #fff; color: #c81e1e; font-size: 19px; font-weight: 800; }
 .danger-alert p { margin: 0; font-size: 17px; font-weight: 600; color: #fff; }
 @media (max-width: 600px) { .danger-alert { flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px; } .danger-alert b { font-size: 22px; } }
+
+/* 실습 파일 내려받기 상자 */
+.file-box { margin: 6px 0 18px; padding: 20px 22px; border: 2px dashed var(--main); border-radius: var(--radius); background: #fff; }
+.file-box b { font-size: 19px; font-weight: 800; color: var(--main); }
+.file-box p { margin: 4px 0 0; }
+.file-box .fs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+.file-box a { display: inline-block; padding: 10px 20px; border-radius: 10px; background: var(--main); color: #fff; font-weight: 800; text-decoration: none; }
+.file-box span { display: block; margin-top: 6px; font-size: 15px; color: var(--text-sub); }
