@@ -215,6 +215,8 @@ function renderSession() {
         .join("")}</tbody></table>`;
     } else if (s.type === "실습") {
       if (s.설명) html += `<p>${esc(s.설명)}</p>`;
+      // 경고: {제목, 항목, 내용} 이면 빨간 경고 상자
+      if (s.경고) html += `<div class="danger-alert"><span class="ic">🚨</span><div><b>${esc(s.경고.제목)}</b><div class="xs">${(s.경고.항목 || []).map((x) => `<span>✕ ${esc(x)}</span>`).join("")}</div><p>${esc(s.경고.내용 || "")}</p></div></div>`;
       // 캔버스: true 면 실습 맨 앞에 "캔버스 먼저 켜기" 알림
       if (s.캔버스) html += `<div class="canvas-alert"><span class="ic">🔔</span><div><b>시작 전에! 제미나이에서 캔버스(Canvas)부터 켜세요</b><p>입력창의 <em>도구</em> → <em>Canvas</em> 선택 → 켜진 표시 확인 → 그다음 프롬프트 붙여넣기</p></div></div>`;
       // 이렇게 하세요 (순서 칩)
