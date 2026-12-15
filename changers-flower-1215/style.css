@@ -377,3 +377,7 @@ td:first-child { font-weight: 700; min-width: 92px; }
 .kind-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: -4px 0 14px; font-size: 14px; font-weight: 700; color: var(--text-sub); }
 .kind-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .kind-legend i { width: 14px; height: 14px; border-radius: 4px; background: var(--k); display: inline-block; }
+.kind-전후 { --k: #e07b16; }
+.file-group { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; margin: 14px 0 -4px; color: var(--k); }
+.file-group i { width: 16px; height: 16px; border-radius: 4px; background: var(--k); display: inline-block; }
+.file-group:first-child { margin-top: 0; }

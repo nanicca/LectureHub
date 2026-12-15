@@ -62,11 +62,12 @@ function renderIndex() {
   if (files.length === 0) {
     document.getElementById("자료섹션").style.display = "none";
   } else {
+    const KIND = {패들렛: "결과 올리기", 도구: "도구 바로가기", 전후: "포장 전·후 사진 (실습 1)", 샘플: "샘플 이미지 5장", 레퍼런스: "레퍼런스 이미지 6장"};
     const kinds = [...new Set(files.map((f) => f.종류 || "도구"))];
-    if (kinds.length > 1) filesEl.insertAdjacentHTML("beforebegin", `<div class="kind-legend">${kinds.map((k) => `<span class="kind-${esc(k)}"><i></i>${esc({패들렛: "결과 올리기", 도구: "도구 바로가기", 샘플: "실습 샘플 사진", 레퍼런스: "레퍼런스 샘플"}[k] || k)}</span>`).join("")}</div>`);
+    let prevKind = null;
     filesEl.innerHTML = files
       .map(
-        (f) => `
+        (f) => (kinds.length > 1 && (f.종류 || "도구") !== prevKind && (prevKind = f.종류 || "도구") ? `<div class="file-group kind-${esc(prevKind)}"><i></i>${esc(KIND[prevKind] || prevKind)}</div>` : "") + `
         <div class="file kind-${esc(f.종류 || "도구")}">
           ${f.이미지
             ? `<a href="${esc(f.이미지)}" target="_blank" rel="noopener"><img src="${esc(f.이미지)}" alt="QR" style="width:76px;height:76px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--border)"></a>`
